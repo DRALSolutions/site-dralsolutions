@@ -1,26 +1,193 @@
-@import "tailwindcss";
+/* =========================================================
+   DRALSolutions — base global
+   Tokens de marca, reset e UI compartilhada (botões e links).
+   Os estilos de cada seção ficam junto do componente
+   (components/.../<seção>.css) e são importados por ele.
+   ========================================================= */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Marca */
+  --ink: #0b0f17;
+  --ink-2: #2a3140;
+  --muted: #5d6577;
+  --hair: rgba(11, 15, 23, 0.08);
+  --hair-strong: rgba(11, 15, 23, 0.14);
+  --paper: #ffffff;
+  --tint: #f3f6fe;            /* fundo sutil de hover, derivado do azul da marca */
+  --blue-sky: #0a8cff;
+  --blue: #0546f2;
+  --blue-deep: #0a26b8;
+  --blue-line: #9db7ff;       /* azul claro para traços secundários */
+  --grad-brand: linear-gradient(120deg, var(--blue-sky) 0%, var(--blue) 58%, var(--blue-deep) 100%);
+
+  /* Palavra fantasma "DRAL" — precisa ser mais clara que a mão (mix-blend darken) */
+  --ghost-top: #dfe7f8;
+  --ghost-bottom: #f2f5fc;
+
+  /* Tipografia (as famílias vêm de next/font, ver app/fonts.ts) */
+  --f-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --f-type: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
+  --f-sans: var(--font-geist), "Helvetica Neue", Arial, sans-serif;
+  --f-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Layout */
+  --pad-x: clamp(20px, 3.6vw, 64px);
+  --nav-h: 64px;
+  --nav-top: 0px;
+  --nav-space: calc(var(--nav-h) + var(--nav-top) * 2);
+  --display: min(8.6vw, 16svh);
+  --vid-h: min(114svh, 70vw);
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --mx: 0;
+  --my: 0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+/* Composição empilhada: smartphones e tablets em retrato */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-h: 60px;
+    --nav-top: 0px;
+    --pad-x: clamp(18px, 5vw, 40px);
+    --display: min(calc((100vw - 2 * var(--pad-x)) / 5.9), 12.5svh);
   }
 }
 
+/* Telas muito baixas em paisagem (ex.: celular deitado) */
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  :root { --display: min(6vw, 15svh); }
+}
+
+/* =========================================================
+   Reset
+   ========================================================= */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+img, svg, video { display: block; max-width: none; }
+a { color: inherit; text-decoration: none; }
+p { margin: 0; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+   UI compartilhada — botões e links
+   ========================================================= */
+
+.btn {
+  --h: 42px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: var(--h);
+  padding: 0 16px 0 18px;
+  border-radius: 11px;
+  font: 500 14px/1 var(--f-sans);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out), background-color 0.4s ease;
+}
+
+.btn__arrow {
+  width: 14px; height: 14px;
+  flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.5s var(--ease-out);
+}
+.btn:hover .btn__arrow { transform: translate(2px, -2px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+
+.btn--primary {
+  color: #fff;
+  background: var(--blue);
+}
+.btn--primary:hover { background: #0438c4; }
+
+.btn--ink {
+  --h: 48px;
+  padding: 0 20px 0 22px;
+  color: #fff;
+  background: var(--ink);
+}
+.btn--ink::before {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: -1;
+  background: var(--blue);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+.btn--ink:hover { transform: translateY(-1px); }
+.btn--ink:hover::before { opacity: 1; }
+
+.btn--block { width: 100%; --h: 52px; font-size: 15px; }
+
+.link {
+  position: relative;
+  font: 500 14px/1 var(--f-sans);
+  color: var(--ink);
+  padding: 6px 0;
+  white-space: nowrap;
+}
+.link::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-out);
+}
+.link:hover::after { transform: scaleX(0); }
+.link:hover { color: var(--blue); }
+
+/* =========================================================
+   Movimento reduzido
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
 }
