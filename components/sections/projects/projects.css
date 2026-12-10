@@ -1,0 +1,569 @@
+/* =========================================================
+   DRALSolutions — 03 / Portfólio (Projetos)
+   Estudos de caso: notebook 3D (CSS preserve-3d) à esquerda e texto
+   editorial com anotações à mão à direita.
+   Base = lista vertical estática (sem JS / movimento reduzido / mobile).
+   .projects--h   = desktop: seção pinned, os casos passam na horizontal;
+                    a tampa do notebook anterior fecha e a do próximo abre.
+   .projects--pass = passagem lateral Serviços → Projetos.
+   ========================================================= */
+
+.projects {
+  position: relative;
+  /* tema azul: as variáveis são redefinidas só dentro da seção */
+  --proj-bg: #0546f2;
+  --ink: #ffffff;
+  --ink-2: rgba(255, 255, 255, 0.84);
+  --muted: rgba(255, 255, 255, 0.7);
+  --hair: rgba(255, 255, 255, 0.18);
+  --hair-strong: rgba(255, 255, 255, 0.34);
+  --blue: #a9c8ff;            /* acento claro sobre o azul */
+
+  /* largura do notebook: todas as medidas do modelo derivam dela */
+  --lw: min(36vw, 600px);
+
+  background: var(--proj-bg);
+  color: var(--ink);
+  padding: clamp(80px, 12vh, 150px) 0 clamp(64px, 10vh, 120px);
+  overflow-x: clip;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.projects__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px 6vw;
+  padding: 0 var(--pad-x);
+  margin-bottom: clamp(40px, 7vh, 80px);
+}
+
+.projects__title {
+  margin: 0;
+  font-family: var(--f-type);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96, "wdth" 92;
+  font-size: clamp(44px, 6.6vw, 116px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.projects__title .ln {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.04em 0.1em;
+  margin: 0 -0.04em -0.1em;
+}
+.projects__title .ln > span { display: block; }
+.projects__title em {
+  font-style: normal;
+  font-weight: 300;
+  color: var(--blue);
+}
+
+/* =========================================================
+   Estudos de caso
+   ========================================================= */
+
+.cases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 96px);
+  padding: 0 var(--pad-x);
+}
+.case + .case { margin-top: clamp(80px, 14vh, 160px); }
+
+.case__device {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* brilho difuso atrás do notebook */
+.case__device::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: calc(var(--lw) * 1.5);
+  height: calc(var(--lw) * 0.95);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+
+/* ---------- Texto ---------- */
+
+.case__text { min-width: 0; max-width: 560px; }
+
+.case__name {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 clamp(18px, 3vh, 34px);
+  font-family: var(--f-type);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96, "wdth" 92;
+  font-size: clamp(56px, 7.2vw, 128px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.case__desc {
+  max-width: 44ch;
+  margin: 0 0 clamp(18px, 3vh, 30px);
+  font-size: clamp(15px, 1.12vw, 17px);
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.case__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0f17;
+  font: 500 14px/1 var(--f-sans);
+  transition: background-color 0.35s ease, transform 0.5s var(--ease-out);
+}
+.case__btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.5s var(--ease-out);
+}
+.case__btn:hover,
+.case__btn:focus-visible { background: var(--blue); }
+.case__btn:hover svg,
+.case__btn:focus-visible svg { transform: translate(2px, -2px); }
+.case__btn:active { transform: scale(0.97); }
+.case__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* =========================================================
+   Notebook 3D
+   ========================================================= */
+
+.lap-scene {
+  /* reserva a altura visível do modelo (tampa + base em perspectiva) */
+  width: var(--lw);
+  height: calc(var(--lw) * 0.94);
+  perspective: calc(var(--lw) * 5);
+  perspective-origin: 50% 30%;
+}
+
+.lap-tilt,
+.lap,
+.lap__base,
+.lap__lid {
+  transform-style: preserve-3d;
+}
+
+.lap-tilt {
+  width: 100%;
+  height: 100%;
+}
+
+/* .lap = caixa da tampa; a dobradiça é a borda inferior */
+.lap {
+  --H: calc(var(--lw) * 0.625);  /* altura da tampa */
+  --D: calc(var(--lw) * 0.615);   /* profundidade da base */
+  --T: calc(var(--lw) * 0.026);  /* espessura da base */
+  --t: calc(var(--lw) * 0.012);  /* espessura da tampa */
+  position: relative;
+  width: var(--lw);
+  height: var(--H);
+  margin-top: calc(var(--lw) * 0.035);
+  transform-origin: 50% 100%;
+  /* pose de repouso (sem JS / movimento reduzido) */
+  transform: rotateX(-12deg) rotateY(14deg);
+}
+
+/* ---------- Tampa ---------- */
+
+.lap__lid {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(11deg);
+}
+
+.lap__bezel,
+.lap__back {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--lw) * 0.026) calc(var(--lw) * 0.026) calc(var(--lw) * 0.006) calc(var(--lw) * 0.006);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.lap__bezel {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--lw) * 0.014) calc(var(--lw) * 0.014) 0;
+  background: #030405;
+  /* aro de alumínio grafite */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0 0 calc(var(--lw) * 0.0028) #4b4e54,
+    0 0 0 calc(var(--lw) * 0.0045) #2a2c30;
+}
+.lap__cam {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--lw) * 0.014);
+  left: 50%;
+  width: calc(var(--lw) * 0.075);
+  height: calc(var(--lw) * 0.016);
+  margin-left: calc(var(--lw) * -0.0375);
+  border-radius: 0 0 calc(var(--lw) * 0.006) calc(var(--lw) * 0.006);
+  background: #030405 radial-gradient(circle at 50% 45%, #1d2533 0 calc(var(--lw) * 0.0022), transparent calc(var(--lw) * 0.0028));
+}
+.lap__screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: calc(var(--lw) * 0.004);
+  overflow: hidden;
+  background: #000;
+}
+.lap__chin {
+  display: grid;
+  place-items: center;
+  height: calc(var(--lw) * 0.022);
+  font: 900 0/1 var(--f-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: 0.32em;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.lap__back {
+  display: grid;
+  place-items: center;
+  transform: translateZ(calc(var(--t) * -1)) rotateX(180deg); /* logo de pé com a tampa fechada */
+  background:
+    radial-gradient(120% 90% at 25% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, #66696f 0%, #505358 45%, #3c3e43 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 -2px 6px rgba(0, 0, 0, 0.25);
+}
+.lap__back img {
+  width: calc(var(--lw) * 0.1);
+  height: auto;
+  filter: drop-shadow(0 0 calc(var(--lw) * 0.01) rgba(5, 70, 242, 0.35));
+}
+
+/* espessura da tampa (borda superior) — visível enquanto ela abre/fecha */
+.lap__edge {
+  position: absolute;
+  left: calc(var(--lw) * 0.006);
+  right: calc(var(--lw) * 0.006);
+  top: 0;
+  height: var(--t);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2c2e32, #5d6066 30%, #6a6d73 50%, #5d6066 70%, #2c2e32);
+}
+
+/* ---------- Base ---------- */
+
+.lap__base {
+  position: absolute;
+  top: 100%;
+  left: -2.5%;
+  width: 105%;
+  height: 0;
+}
+
+/* tampo (teclado) — plano horizontal que avança em direção ao leitor */
+.lap__deck {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--D);
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  border-radius: calc(var(--lw) * 0.01) calc(var(--lw) * 0.01) calc(var(--lw) * 0.03) calc(var(--lw) * 0.03);
+  background: #5a5c62 url("/assets/laptop/deck.jpg") center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.lap__keys, .lap__grille, .lap__pad { display: none; }
+.lap__keys {
+  position: absolute;
+  left: 15.5%;
+  right: 15.5%;
+  top: 7%;
+  height: 43%;
+  border-radius: calc(var(--lw) * 0.008);
+  background-color: #1a1e26;
+  /* grade de teclas: duas camadas de vãos sobre a cor das teclas */
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--lw) * 0.0295), #0b0d12 calc(var(--lw) * 0.0295) calc(var(--lw) * 0.035)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--lw) * 0.032), #0b0d12 calc(var(--lw) * 0.032) calc(var(--lw) * 0.038)),
+    linear-gradient(180deg, #2c313b, #1d2129);
+  background-position: calc(var(--lw) * 0.006) calc(var(--lw) * 0.006);
+  box-shadow: 0 0 0 calc(var(--lw) * 0.006) #0b0d12, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.lap__grille {
+  position: absolute;
+  top: 7%;
+  width: 9%;
+  height: 43%;
+  background-image: radial-gradient(circle, rgba(20, 24, 32, 0.38) 0.9px, transparent 1.3px);
+  background-size: calc(var(--lw) * 0.0085) calc(var(--lw) * 0.0085);
+  opacity: 0.8;
+}
+.lap__grille--l { left: 4.5%; }
+.lap__grille--r { right: 4.5%; }
+.lap__pad {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 34%;
+  height: 34%;
+  transform: translateX(-50%);
+  border-radius: calc(var(--lw) * 0.01);
+  background: linear-gradient(180deg, #d2d6dd, #cfd3da);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* face frontal (espessura) */
+.lap__front {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--T);
+  transform: translateZ(var(--D));
+  border-radius: 0 0 calc(var(--lw) * 0.02) calc(var(--lw) * 0.02);
+  background: linear-gradient(180deg, #74777d 0%, #46494e 55%, #2a2c30 100%);
+}
+.lap__notch {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 14%;
+  height: 34%;
+  transform: translateX(-50%);
+  border-radius: 0 0 6px 6px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.lap__side {
+  position: absolute;
+  top: 0;
+  width: var(--D);
+  height: var(--T);
+  transform-origin: 0 0;
+  transform: rotateY(-90deg);
+  background: linear-gradient(180deg, #5e6167, #2e3034);
+}
+.lap__side--l { left: 0; }
+.lap__side--r { left: 100%; }
+.lap__bottom {
+  position: absolute;
+  left: 0;
+  top: var(--T);
+  width: 100%;
+  height: var(--D);
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  background: #2a2c30;
+  border-radius: 0 0 calc(var(--lw) * 0.03) calc(var(--lw) * 0.03);
+}
+
+/* sombra de contato, logo abaixo da base */
+.lap__shadow {
+  position: absolute;
+  left: -8%;
+  top: 100%;
+  width: 116%;
+  height: calc(var(--D) * 1.1);
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--T) + 2px)) rotateX(90deg) translateY(-4%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(1, 10, 48, 0.55), rgba(1, 10, 48, 0.22) 55%, rgba(1, 10, 48, 0) 100%);
+  filter: blur(calc(var(--lw) * 0.02));
+  pointer-events: none;
+}
+
+/* ---------- Modelo 3D real (useLaptopRenderer) ----------
+   O canvas cobre a área do notebook com folga para giros/inclinações;
+   o notebook em CSS fica como fallback e só some quando o modelo está pronto. */
+.lap-gl {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--lw) * 1.5);
+  height: calc(var(--lw) * 1.2);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none;
+}
+.projects--gl .lap-gl { display: block; }
+.projects--gl .lap-scene { visibility: hidden; }
+
+/* =========================================================
+   Tela do notebook: navegador com o projeto
+   ========================================================= */
+
+.scr {
+  --s: var(--lw);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f4f6fb;
+}
+.scr__bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: calc(var(--s) * 0.018);
+  height: calc(var(--s) * 0.04);
+  padding: 0 calc(var(--s) * 0.016);
+  background: #fff;
+  border-bottom: 1px solid rgba(11, 15, 23, 0.07);
+}
+.scr__dots { display: flex; gap: calc(var(--s) * 0.007); }
+.scr__dots i {
+  width: calc(var(--s) * 0.009);
+  height: calc(var(--s) * 0.009);
+  border-radius: 50%;
+  background: #dfe3ea;
+}
+.scr__dots i:first-child { background: #0546f2; }
+.scr__url {
+  justify-self: start;
+  padding: calc(var(--s) * 0.005) calc(var(--s) * 0.02);
+  border-radius: 999px;
+  background: #f1f3f8;
+  font: 500 max(7px, calc(var(--s) * 0.0125))/1 var(--f-mono);
+  color: #5b6474;
+  white-space: nowrap;
+}
+.scr__count {
+  justify-self: end;
+  font: 500 max(7px, calc(var(--s) * 0.0125))/1 var(--f-mono);
+  color: #0546f2;
+}
+.scr__view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.scr__view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* reflexo do vidro — acompanha levemente o mouse (--gx) */
+.scr__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg,
+      rgba(255, 255, 255, 0) calc(18% + var(--gx, 0%)),
+      rgba(255, 255, 255, 0.16) calc(30% + var(--gx, 0%)),
+      rgba(255, 255, 255, 0) calc(46% + var(--gx, 0%)));
+  mix-blend-mode: screen;
+}
+
+/* =========================================================
+   Desktop pinned: os casos passam na horizontal
+   ========================================================= */
+
+.projects--h { padding: 0; }
+
+.projects--h .projects__pin {
+  --lw: min(37vw, calc((100svh - 290px) * 1.04), 700px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--nav-h) + 2.6svh) 0 0;
+  overflow: hidden;
+}
+.projects--h .projects__head {
+  align-items: center;
+  margin-bottom: 0;
+}
+.projects--h .projects__title { font-size: clamp(48px, 5.6vw, 104px); }
+.projects--h .projects__title .ln { display: inline-block; vertical-align: top; }
+
+.projects--h .cases-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.projects--h .cases {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+}
+.projects--h .case {
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  padding-bottom: 3svh;
+}
+.projects--h .case + .case { margin-top: 0; }
+.projects--h .case__name { font-size: clamp(56px, min(7vw, 13svh), 124px); }
+.projects--h .case__desc { margin-bottom: clamp(14px, 2.6svh, 28px); }
+
+/* ---------- Passagem lateral Serviços → Projetos (desktop) ---------- */
+.projects--pass {
+  margin-top: -100vh;
+  background: transparent;
+  pointer-events: none;
+}
+.projects--pass .projects__pin {
+  background: var(--proj-bg);
+  pointer-events: auto;
+  will-change: transform;
+}
+
+/* =========================================================
+   Responsivo (lista vertical)
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .projects { --lw: min(72vw, 520px); }
+  .case {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .case__device { padding-bottom: 28px; }
+}
+
+/* dispositivos modestos: sem blur pesado nem reflexo */
+.projects--lite .lap__shadow { filter: none; opacity: 0.7; }
+.projects--lite .scr__glare { display: none; }
+
+/* =========================================================
+   Movimento reduzido: notebooks abertos e estáticos
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .case__btn, .case__btn svg { transition: none; }
+}
