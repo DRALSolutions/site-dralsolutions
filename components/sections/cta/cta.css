@@ -1,0 +1,243 @@
+/* =========================================================
+   DRALSolutions — 09 / CTA final (Vamos conversar)
+   Painel azul de ponta a ponta; altura definida pelo conteúdo.
+   ========================================================= */
+
+.cta {
+  position: relative;
+  background: var(--paper);
+}
+
+.cta__panel {
+  --cta-bg: #0546f2;
+  --cta-accent: #a9c8ff;
+  position: relative;
+  overflow: hidden;
+  background: var(--cta-bg);
+  color: #fff;
+  /* entrada: o painel abre de um cartão arredondado até a largura total (Cta.tsx) */
+  clip-path: inset(0 var(--ci, 0px) round var(--cr, 0px));
+}
+
+.cta__inner {
+  position: relative;
+  z-index: 1;
+  padding: clamp(84px, 13vh, 140px) var(--pad-x) clamp(64px, 10vh, 104px);
+}
+
+/* ---------- Headline ---------- */
+
+.cta__title {
+  margin: 0;
+  font-family: var(--f-type);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96, "wdth" 92;
+  font-size: clamp(48px, 8.6vw, 150px);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: #fff;
+}
+.cta__title .ln {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.04em 0.1em;
+  margin: 0 -0.04em -0.1em;
+}
+.cta__title .ln > span { display: block; }
+.cta__title em {
+  font-style: normal;
+  font-weight: 300;
+  color: var(--cta-accent);
+}
+
+/* ---------- Descrição + botão ---------- */
+
+.cta__foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px 48px;
+  margin-top: clamp(40px, 7vh, 72px);
+  padding-top: clamp(28px, 4vh, 40px);
+}
+/* linha fina branca (desenhada na entrada via --line) */
+.cta__foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.28);
+  transform: scaleX(var(--line, 1));
+  transform-origin: left center;
+}
+
+.cta__lede {
+  max-width: 40ch;
+  margin: 0;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Botão principal: branco sobre azul; no hover o preenchimento escuro sobe */
+.cta__btn {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  height: 72px;
+  padding: 0 12px 0 32px;
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fff;
+  color: var(--ink);
+  font: 600 15px/1 var(--f-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 40px -18px rgba(2, 16, 60, 0.6);
+  transition: color 0.45s ease, transform 0.5s var(--ease-out), box-shadow 0.5s ease;
+}
+.cta__btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: translateY(101%);
+  transition: transform 0.55s var(--ease-out);
+}
+.cta__btn-icon {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cta-bg);
+  color: #fff;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+.cta__btn-icon svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.55s var(--ease-out);
+}
+.cta__btn-icon .a2 { transform: translate(-220%, 220%); }
+
+.cta__btn:hover,
+.cta__btn:focus-visible {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 24px 50px -18px rgba(2, 16, 60, 0.75);
+}
+.cta__btn:hover::before,
+.cta__btn:focus-visible::before { transform: none; }
+.cta__btn:hover .cta__btn-icon,
+.cta__btn:focus-visible .cta__btn-icon { background: #fff; color: var(--cta-bg); }
+.cta__btn:hover .a1,
+.cta__btn:focus-visible .a1 { transform: translate(220%, -220%); }
+.cta__btn:hover .a2,
+.cta__btn:focus-visible .a2 { transform: none; }
+.cta__btn:active { transform: translateY(0) scale(0.985); }
+.cta__btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* ---------- Rede de conexões (decorativa) ---------- */
+
+.cta__net {
+  position: absolute;
+  z-index: 0;
+  top: -6%;
+  right: -4%;
+  width: min(58vw, 860px);
+  height: auto;
+  aspect-ratio: 640 / 420;
+  pointer-events: none;
+  /* some em direção à headline para não competir com ela */
+  -webkit-mask-image: radial-gradient(120% 120% at 100% 0%, #000 30%, transparent 72%);
+          mask-image: radial-gradient(120% 120% at 100% 0%, #000 30%, transparent 72%);
+}
+.cta__net .edge {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.32;
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.cta__net .dot { fill: #fff; fill-opacity: 0.75; }
+.cta__net .hub { fill: none; stroke: var(--cta-accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* =========================================================
+   Responsivo
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .cta__foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cta__net { width: 92vw; top: -2%; right: -18%; }
+}
+
+@media (max-width: 520px) {
+  .cta__inner { padding-top: 96px; }
+  .cta__title { font-size: clamp(42px, 12.4vw, 60px); }
+  .cta__btn {
+    width: 100%;
+    justify-content: space-between;
+    height: 64px;
+    padding-left: 22px;
+    font-size: 13.5px;
+  }
+  .cta__btn-icon { width: 44px; height: 44px; }
+  .cta__net { width: 130vw; right: -45%; top: -4%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta__btn,
+  .cta__btn::before,
+  .cta__btn-icon,
+  .cta__btn-icon svg { transition-duration: 0.01ms; }
+  .cta__btn:hover,
+  .cta__btn:focus-visible { transform: none; }
+}
+
+/* =========================================================
+   Palco do Footer Reveal (desktop, ativado por useWordmarkReveal)
+   O CTA ocupa a tela inteira e fica fixo enquanto o rodapé sobe por cima.
+   ========================================================= */
+.cta--stage { z-index: 1; }
+.cta--stage .cta__panel {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cta--stage .cta__inner {
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+/* escurecimento sutil conforme o rodapé cobre o CTA (--dim via scroll) */
+.cta--stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #020a24;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
