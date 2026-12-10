@@ -1,0 +1,307 @@
+/* =========================================================
+   DRALSolutions — Rodapé "Wordmark Reveal"
+   Adaptação em CSS/JS puros do componente WordmarkRevealFooter:
+   letras que sobem através de uma linha, reflexo espelhado e brilho no hover.
+   ========================================================= */
+
+.wfoot {
+  --wm: var(--ink);
+  --glint: var(--blue);
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.wfoot__wrap {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(56px, 9vh, 96px) var(--pad-x) 0;
+}
+
+/* ---------- Área superior ---------- */
+
+.wfoot__top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px 6vw;
+}
+
+.wfoot__brand { max-width: 360px; }
+
+.wfoot__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.wfoot__id img {
+  width: 34px;
+  height: auto;
+}
+.wfoot__name {
+  font-family: var(--f-type);
+  font-weight: 800;
+  font-variation-settings: "opsz" 48, "wdth" 94;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+
+.wfoot__slogan {
+  margin-top: 18px;
+  font: 500 11px/1 var(--f-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.wfoot__blurb {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.wfoot__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.wfoot__col-title {
+  margin-bottom: 16px;
+  font: 500 11px/1 var(--f-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wfoot__col ul {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wfoot__col a {
+  position: relative;
+  display: inline-block;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  transition: color 0.25s ease, transform 0.35s var(--ease-out);
+}
+.wfoot__col a::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--blue);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.25s ease, transform 0.35s var(--ease-out);
+}
+.wfoot__col a:hover,
+.wfoot__col a:focus-visible { color: var(--blue); transform: translateX(6px); }
+.wfoot__col a:hover::before,
+.wfoot__col a:focus-visible::before { opacity: 1; transform: none; }
+
+/* ---------- Wordmark ---------- */
+
+.wfoot__wordmark {
+  position: relative;
+  margin-top: clamp(48px, 9vh, 96px);
+  user-select: none;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-size: 200px; /* recalculado em useWordmarkReveal para ocupar a largura */
+}
+
+.wfoot__row {
+  position: relative;
+  white-space: nowrap;
+  /* recorta a parte abaixo da linha de base: as letras "nascem" da linha */
+  clip-path: inset(-100% 0 var(--descent, 0px) 0);
+  margin-bottom: calc(var(--descent, 0px) * -1);
+}
+.wfoot__letter {
+  display: inline-block;
+  will-change: transform;
+}
+.wfoot[data-revealed="false"] .wfoot__letter { transform: translateY(110%); }
+
+.wfoot__glyph {
+  display: inline-block;
+  color: var(--wm);
+  background-image: linear-gradient(105deg, var(--wm) 0%, var(--wm) 44%, var(--glint) 50%, var(--wm) 56%, var(--wm) 100%);
+  background-size: 250% 100%;
+  background-position: 0% 0%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+.wfoot__letter.is-hover .wfoot__glyph { transform: translateY(-6px); }
+
+.wfoot__probe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+
+/* linha horizontal: hairline cinza + traço azul que se desenha na revelação */
+.wfoot__floor {
+  position: relative;
+  height: 1px;
+  background: var(--hair-strong, rgba(11, 15, 23, 0.14));
+}
+.wfoot__floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.1s var(--ease-out) 0.15s;
+}
+.wfoot[data-revealed="true"] .wfoot__floor::after { transform: scaleX(0.18); }
+
+/* reflexo espelhado, baixa opacidade, sumindo para baixo */
+.wfoot__reflection {
+  position: relative;
+  height: 0.42em;
+  overflow: hidden;
+  opacity: 0.12;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+          mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+}
+.wfoot[data-revealed="false"] .wfoot__reflection { opacity: 0; }
+.wfoot__mirror {
+  white-space: nowrap;
+  transform: scaleY(-1);
+  margin-top: calc(var(--descent, 0px) * -1 - 1px);
+}
+.wfoot__mirror span {
+  display: inline-block;
+  color: var(--wm);
+  filter: blur(1px);
+  transition: transform 0.18s ease-out;
+}
+.wfoot__mirror span.is-hover { transform: translateY(-6px); }
+
+/* ---------- Rodapé inferior ---------- */
+
+.wfoot__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding: 18px 0 26px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.wfoot__copy { margin: 0; }
+.wfoot__legal-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+.wfoot__legal-links {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wfoot__legal-links a { transition: color 0.25s ease; }
+.wfoot__legal-links a:hover,
+.wfoot__legal-links a:focus-visible { color: var(--blue); }
+
+.wfoot__socials {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wfoot__socials a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  color: var(--ink-2);
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, transform 0.35s var(--ease-out);
+}
+.wfoot__socials svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wfoot__socials a:hover,
+.wfoot__socials a:focus-visible {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+  transform: translateY(-2px);
+}
+
+/* parte inferior acende depois das letras (sincronizada pelo JS) */
+.wfoot[data-lit="false"] .wfoot__legal > * { opacity: 0; transform: translateY(10px); }
+.wfoot__legal > * { transition: opacity 0.5s ease, transform 0.6s var(--ease-out); }
+.wfoot__legal > *:nth-child(2) { transition-delay: 0.12s; }
+
+/* sem JS: tudo visível */
+html:not(.js) .wfoot[data-revealed="false"] .wfoot__letter { transform: none; }
+html:not(.js) .wfoot[data-revealed="false"] .wfoot__reflection { opacity: 0.12; }
+html:not(.js) .wfoot[data-lit="false"] .wfoot__legal > * { opacity: 1; transform: none; }
+
+/* =========================================================
+   Responsivo
+   ========================================================= */
+
+@media (max-width: 960px) {
+  .wfoot__top { grid-template-columns: 1fr; }
+  .wfoot__brand { max-width: 460px; }
+}
+
+@media (max-width: 600px) {
+  .wfoot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+  .wfoot__col:last-child { grid-column: 1 / -1; }
+  .wfoot__col:last-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wfoot__legal { flex-direction: column; align-items: flex-start; }
+  .wfoot__legal-end { width: 100%; justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wfoot__glyph,
+  .wfoot__mirror span,
+  .wfoot__col a,
+  .wfoot__col a::before,
+  .wfoot__socials a,
+  .wfoot__legal > *,
+  .wfoot__floor::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  .wfoot__letter.is-hover .wfoot__glyph,
+  .wfoot__mirror span.is-hover { transform: none; }
+}
+
+/* =========================================================
+   Footer Reveal (desktop): o rodapé sobe por cima do CTA fixo
+   --r e --sh são guiados pelo scroll em useWordmarkReveal
+   ========================================================= */
+.wfoot--over {
+  z-index: 2;
+  border-radius: var(--r, 0px) var(--r, 0px) 0 0;
+  box-shadow: 0 -28px 70px rgba(2, 16, 60, calc(0.32 * var(--sh, 0)));
+}
