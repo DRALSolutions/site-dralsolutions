@@ -1,0 +1,224 @@
+/* =========================================================
+   DRALSolutions — 05 / Por que DRAL? (Diferenciais)
+   Seção compacta: altura definida pelo conteúdo.
+   ========================================================= */
+
+.why {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px 6vw;
+  align-items: start;
+  padding: clamp(64px, 9vh, 104px) var(--pad-x);
+  background: var(--paper);
+}
+
+/* ---------- Coluna esquerda: apresentação ---------- */
+
+.why__intro { padding-top: 14px; }
+
+.why__title {
+  margin: 0;
+  font-family: var(--f-type);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96, "wdth" 92;
+  font-size: clamp(44px, 5.4vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.why__title .ln {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.04em 0.1em;
+  margin: 0 -0.04em -0.1em;
+}
+.why__title .ln > span { display: block; }
+.why__title em {
+  font-style: normal;
+  font-weight: 300;
+  color: var(--blue);
+}
+
+.why__lede {
+  max-width: 40ch;
+  margin-top: clamp(22px, 3.4vh, 34px);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ---------- Coluna direita: diferenciais ---------- */
+
+.why__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+
+.why__item {
+  --d: 0.45s;
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(170px, 15em) minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 20px 0;
+  cursor: default;
+}
+/* divisória base (desenhada na entrada via --line) */
+.why__item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--hair);
+  transform: scaleX(var(--line, 1));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* divisória que se preenche em azul */
+.why__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 1px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s var(--ease-out);
+}
+
+/* número que "rola" para a versão azul */
+.why__num {
+  display: block;
+  height: 1.3em;
+  overflow: hidden;
+  font: 500 12px/1.3 var(--f-mono);
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+.why__num > span {
+  position: relative;
+  display: block;
+  transition: transform var(--d) var(--ease-out);
+}
+.why__num > span::after {
+  content: attr(data-n);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--blue);
+}
+
+.why__name {
+  margin: 0;
+  font-family: var(--f-type);
+  font-weight: 700;
+  font-variation-settings: "opsz" 48, "wdth" 94;
+  font-size: clamp(19px, 1.5vw, 23px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  transition: color 0.3s ease, transform var(--d) var(--ease-out);
+}
+
+.why__desc {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* indicador: check minimalista que surge no hover */
+.why__mark {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6) rotate(-30deg);
+  transition: opacity 0.3s ease, transform var(--d) var(--ease-out);
+}
+.why__mark svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset 0.4s ease 0.08s;
+}
+
+/* estados: hover (mouse) e .is-active (toque — item no centro da tela) */
+.why__item:hover .why__rule,
+.why__item.is-active .why__rule { transform: scaleX(1); }
+.why__item:hover .why__num > span,
+.why__item.is-active .why__num > span { transform: translateY(-100%); }
+.why__item:hover .why__name,
+.why__item.is-active .why__name { color: var(--blue); transform: translateX(6px); }
+.why__item:hover .why__mark,
+.why__item.is-active .why__mark { opacity: 1; transform: none; }
+.why__item:hover .why__mark svg,
+.why__item.is-active .why__mark svg { stroke-dashoffset: 0; }
+
+/* =========================================================
+   Responsivo
+   ========================================================= */
+
+@media (max-width: 1180px) {
+  /* título e descrição empilhados dentro do item */
+  .why__item {
+    grid-template-columns: 40px minmax(0, 1fr) 30px;
+    align-items: start;
+  }
+  .why__num { padding-top: 4px; box-sizing: content-box; }
+  .why__name { grid-column: 2; }
+  .why__desc { grid-column: 2; }
+  .why__mark { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+}
+
+@media (max-width: 860px) {
+  .why {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .why__lede { max-width: 52ch; }
+}
+
+@media (max-width: 520px) {
+  .why__item {
+    grid-template-columns: 32px minmax(0, 1fr) 26px;
+    gap: 6px 14px;
+    padding: 20px 0;
+  }
+  .why__mark { width: 26px; height: 26px; }
+  .why__desc { font-size: 14px; }
+}
+
+/* =========================================================
+   Movimento reduzido: estados sem deslocamento
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .why__rule,
+  .why__num > span,
+  .why__name,
+  .why__mark,
+  .why__mark svg { transition-duration: 0.01ms; transition-delay: 0s; }
+  .why__item:hover .why__name,
+  .why__item.is-active .why__name { transform: none; }
+}
