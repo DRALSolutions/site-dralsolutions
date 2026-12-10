@@ -13,9 +13,19 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/* Sem JS a página aparece estática (classe .no-js). Com JS, a classe vira .js
-   antes da primeira pintura, para os estados iniciais das animações de entrada. */
-const bootScript = "document.documentElement.classList.replace('no-js','js')";
+/* Roda no <head>, antes da primeira pintura:
+   1. Sem JS a página aparece estática (classe .no-js). Com JS, a classe vira .js,
+      para os estados iniciais das animações de entrada.
+   2. Ao atualizar, a página sempre volta para o começo: desliga a restauração de
+      scroll do navegador e tira a âncora (#…) da URL, que faria o navegador pular
+      para a seção. Assim a coreografia da Hero sempre começa do zero. */
+const bootScript = [
+  "document.documentElement.classList.replace('no-js','js');",
+  "if('scrollRestoration' in history)history.scrollRestoration='manual';",
+  "if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);",
+  "window.scrollTo(0,0);",
+  "addEventListener('beforeunload',function(){window.scrollTo(0,0)});",
+].join("");
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
